@@ -73,8 +73,10 @@ func ValidateSSRFProtectedFetchURL(urlStr string) error {
 }
 
 // maxTimeoutSeconds is the largest number of seconds that still converts to a
-// time.Duration without overflowing (~292 years).
-const maxTimeoutSeconds = int(math.MaxInt64 / int64(time.Second))
+// time.Duration without overflowing (~292 years). On 32-bit platforms, where
+// int cannot hold that bound, no int value can overflow time.Duration (always
+// int64) anyway, so the clamp degrades to the platform integer range.
+const maxTimeoutSeconds = int(min(math.MaxInt64/int64(time.Second), math.MaxInt))
 
 func newRelayHTTPTransport() *http.Transport {
 	var transport *http.Transport
